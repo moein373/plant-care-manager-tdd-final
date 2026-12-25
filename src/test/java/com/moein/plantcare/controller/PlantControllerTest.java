@@ -1,7 +1,9 @@
 package com.moein.plantcare.controller;
 
+import static org.mockito.Mockito.ignoreStubs;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
@@ -63,6 +65,18 @@ public class PlantControllerTest {
 		InOrder inOrder = inOrder(plantRepository, plantView);
 		inOrder.verify(plantRepository).save(plant);
 		inOrder.verify(plantView).plantAdded(plant);
+	}
+
+	@Test
+	public void testNewPlantWhenPlantAlreadyExists() {
+		Plant plantToAdd = new Plant("1", "Rose", "Balcony", 3, LocalDate.of(2026, 12, 20));
+		Plant existingPlant = new Plant("1", "Tulip", "Garden", 5, LocalDate.of(2026, 12, 18));
+		when(plantRepository.findById("1")).thenReturn(existingPlant);
+
+		plantController.newPlant(plantToAdd);
+
+		verify(plantView).showError("Already existing plant with id 1", existingPlant);
+		verifyNoMoreInteractions(ignoreStubs(plantRepository));
 	}
 
 }
