@@ -1,5 +1,6 @@
 package com.moein.plantcare.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.ignoreStubs;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verify;
@@ -100,6 +101,19 @@ public class PlantControllerTest {
 
 		verify(plantView).showError("No existing plant with id 1", plant);
 		verifyNoMoreInteractions(ignoreStubs(plantRepository));
+	}
+
+	@Test
+	public void testWaterPlantWhenPlantExists() {
+		Plant plant = new Plant("1", "Rose", "Balcony", 3, LocalDate.of(2026, 12, 20));
+		when(plantRepository.findById("1")).thenReturn(plant);
+
+		plantController.waterPlant(plant);
+
+		assertThat(plant.getLastWateredDate()).isEqualTo(LocalDate.now());
+		InOrder inOrder = inOrder(plantRepository, plantView);
+		inOrder.verify(plantRepository).save(plant);
+		inOrder.verify(plantView).plantUpdated(plant);
 	}
 
 }

@@ -38,4 +38,7 @@ public class PlantController {
 		plantView.plantRemoved(plant);
 	}
 
+	public void waterPlant(Plant plant) {
+	}
+
 }
