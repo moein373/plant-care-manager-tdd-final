@@ -1,0 +1,54 @@
+package com.moein.plantcare.controller;
+
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDate;
+import java.util.Arrays;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+
+import com.moein.plantcare.model.Plant;
+import com.moein.plantcare.repository.PlantRepository;
+import com.moein.plantcare.view.PlantView;
+
+public class PlantControllerTest {
+
+	@Mock
+	private PlantRepository plantRepository;
+
+	@Mock
+	private PlantView plantView;
+
+	@InjectMocks
+	private PlantController plantController;
+
+	private AutoCloseable closeable;
+
+	@Before
+	public void setup() {
+		closeable = MockitoAnnotations.openMocks(this);
+	}
+
+	@After
+	public void releaseMocks() throws Exception {
+		closeable.close();
+	}
+
+	@Test
+	public void testAllPlants() {
+		Plant plant1 = new Plant("1", "Rose", "Balcony", 3, LocalDate.of(2026, 12, 20));
+		Plant plant2 = new Plant("2", "Cactus", "Kitchen", 14, LocalDate.of(2026, 12, 1));
+		when(plantRepository.findAll()).thenReturn(Arrays.asList(plant1, plant2));
+
+		plantController.allPlants();
+
+		verify(plantView).showAllPlants(Arrays.asList(plant1, plant2));
+	}
+
+}
