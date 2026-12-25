@@ -1,5 +1,6 @@
 package com.moein.plantcare.controller;
 
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -9,6 +10,7 @@ import java.util.Arrays;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -49,6 +51,18 @@ public class PlantControllerTest {
 		plantController.allPlants();
 
 		verify(plantView).showAllPlants(Arrays.asList(plant1, plant2));
+	}
+
+	@Test
+	public void testNewPlantWhenPlantDoesNotAlreadyExist() {
+		Plant plant = new Plant("1", "Rose", "Balcony", 3, LocalDate.of(2026, 12, 20));
+		when(plantRepository.findById("1")).thenReturn(null);
+
+		plantController.newPlant(plant);
+
+		InOrder inOrder = inOrder(plantRepository, plantView);
+		inOrder.verify(plantRepository).save(plant);
+		inOrder.verify(plantView).plantAdded(plant);
 	}
 
 }
