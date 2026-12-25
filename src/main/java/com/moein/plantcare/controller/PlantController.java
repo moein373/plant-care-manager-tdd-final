@@ -1,5 +1,7 @@
 package com.moein.plantcare.controller;
 
+import java.time.LocalDate;
+
 import com.moein.plantcare.model.Plant;
 import com.moein.plantcare.repository.PlantRepository;
 import com.moein.plantcare.view.PlantView;
@@ -39,6 +41,9 @@ public class PlantController {
 	}
 
 	public void waterPlant(Plant plant) {
+		plant.setLastWateredDate(LocalDate.now());
+		plantRepository.save(plant);
+		plantView.plantUpdated(plant);
 	}
 
 }
