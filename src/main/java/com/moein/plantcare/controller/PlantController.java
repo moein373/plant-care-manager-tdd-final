@@ -41,6 +41,11 @@ public class PlantController {
 	}
 
 	public void waterPlant(Plant plant) {
+		Plant existingPlant = plantRepository.findById(plant.getId());
+		if (existingPlant == null) {
+			plantView.showError("No existing plant with id " + plant.getId(), plant);
+			return;
+		}
 		plant.setLastWateredDate(LocalDate.now());
 		plantRepository.save(plant);
 		plantView.plantUpdated(plant);
