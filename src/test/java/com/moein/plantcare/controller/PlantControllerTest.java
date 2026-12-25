@@ -116,4 +116,15 @@ public class PlantControllerTest {
 		inOrder.verify(plantView).plantUpdated(plant);
 	}
 
+	@Test
+	public void testWaterPlantWhenPlantDoesNotExist() {
+		Plant plant = new Plant("1", "Rose", "Balcony", 3, LocalDate.of(2026, 12, 20));
+		when(plantRepository.findById("1")).thenReturn(null);
+
+		plantController.waterPlant(plant);
+
+		verify(plantView).showError("No existing plant with id 1", plant);
+		verifyNoMoreInteractions(ignoreStubs(plantRepository));
+	}
+
 }
