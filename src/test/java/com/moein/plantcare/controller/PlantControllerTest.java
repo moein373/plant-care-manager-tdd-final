@@ -79,4 +79,16 @@ public class PlantControllerTest {
 		verifyNoMoreInteractions(ignoreStubs(plantRepository));
 	}
 
+	@Test
+	public void testDeletePlantWhenPlantExists() {
+		Plant plantToDelete = new Plant("1", "Rose", "Balcony", 3, LocalDate.of(2026, 12, 20));
+		when(plantRepository.findById("1")).thenReturn(plantToDelete);
+
+		plantController.deletePlant(plantToDelete);
+
+		InOrder inOrder = inOrder(plantRepository, plantView);
+		inOrder.verify(plantRepository).delete("1");
+		inOrder.verify(plantView).plantRemoved(plantToDelete);
+	}
+
 }
