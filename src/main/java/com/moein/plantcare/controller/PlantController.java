@@ -29,6 +29,11 @@ public class PlantController {
 	}
 
 	public void deletePlant(Plant plant) {
+		Plant existingPlant = plantRepository.findById(plant.getId());
+		if (existingPlant == null) {
+			plantView.showError("No existing plant with id " + plant.getId(), plant);
+			return;
+		}
 		plantRepository.delete(plant.getId());
 		plantView.plantRemoved(plant);
 	}
