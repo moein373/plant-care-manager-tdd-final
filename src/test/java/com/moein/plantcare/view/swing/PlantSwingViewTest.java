@@ -85,4 +85,24 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Add")).requireDisabled();
 	}
 
+	@Test
+	public void testWhenWateringIntervalIsNotANumberThenAddButtonShouldBeDisabled() {
+		window.textBox("idTextBox").enterText("1");
+		window.textBox("nameTextBox").enterText("test1");
+		window.textBox("locationTextBox").enterText("kitchen");
+		window.textBox("wateringIntervalTextBox").enterText("three");
+		window.textBox("lastWateredDateTextBox").enterText("2026-12-20");
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+	}
+
+	@Test
+	public void testWhenLastWateredDateIsNotValidThenAddButtonShouldBeDisabled() {
+		window.textBox("idTextBox").enterText("1");
+		window.textBox("nameTextBox").enterText("test1");
+		window.textBox("locationTextBox").enterText("kitchen");
+		window.textBox("wateringIntervalTextBox").enterText("3");
+		window.textBox("lastWateredDateTextBox").enterText("20-12-2026");
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+	}
+
 }
