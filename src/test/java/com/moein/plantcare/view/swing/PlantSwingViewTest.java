@@ -61,4 +61,28 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		Pause.pause(100);
 	}
 
+	@Test
+	public void testAddButtonShouldBeEnabledOnlyWhenAllFieldsAreFilled() {
+		window.textBox("idTextBox").enterText("1");
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+		window.textBox("nameTextBox").enterText("test1");
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+		window.textBox("locationTextBox").enterText("kitchen");
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+		window.textBox("wateringIntervalTextBox").enterText("3");
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+		window.textBox("lastWateredDateTextBox").enterText("2026-12-20");
+		window.button(JButtonMatcher.withText("Add")).requireEnabled();
+	}
+
+	@Test
+	public void testWhenAnyFieldIsBlankThenAddButtonShouldBeDisabled() {
+		window.textBox("idTextBox").enterText(" ");
+		window.textBox("nameTextBox").enterText("test1");
+		window.textBox("locationTextBox").enterText("kitchen");
+		window.textBox("wateringIntervalTextBox").enterText("3");
+		window.textBox("lastWateredDateTextBox").enterText("2026-12-20");
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+	}
+
 }
