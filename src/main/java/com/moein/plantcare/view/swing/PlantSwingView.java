@@ -17,6 +17,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 import com.moein.plantcare.controller.PlantController;
@@ -142,14 +143,17 @@ public class PlantSwingView extends JFrame implements PlantView {
 			btnWater.setEnabled(plantSelected);
 		});
 
-		btnAdd.addActionListener(
-				e -> plantController.newPlant(new Plant(txtId.getText().trim(), txtName.getText().trim(),
+		btnAdd.addActionListener(e -> new Thread(
+				() -> plantController.newPlant(new Plant(txtId.getText().trim(), txtName.getText().trim(),
 						txtLocation.getText().trim(), Integer.parseInt(txtWateringInterval.getText().trim()),
-						LocalDate.parse(txtLastWateredDate.getText().trim()))));
+						LocalDate.parse(txtLastWateredDate.getText().trim()))))
+				.start());
 
-		btnDelete.addActionListener(e -> plantController.deletePlant(listPlants.getSelectedValue()));
+		btnDelete.addActionListener(
+				e -> new Thread(() -> plantController.deletePlant(listPlants.getSelectedValue())).start());
 
-		btnWater.addActionListener(e -> plantController.waterPlant(listPlants.getSelectedValue()));
+		btnWater.addActionListener(
+				e -> new Thread(() -> plantController.waterPlant(listPlants.getSelectedValue())).start());
 	}
 
 	private boolean isWateringIntervalValid() {
@@ -180,26 +184,32 @@ public class PlantSwingView extends JFrame implements PlantView {
 
 	@Override
 	public void showAllPlants(List<Plant> plants) {
-		listPlantsModel.clear();
-		plants.forEach(listPlantsModel::addElement);
-		resetErrorLabel();
+		SwingUtilities.invokeLater(() -> {
+			listPlantsModel.clear();
+			plants.forEach(listPlantsModel::addElement);
+			resetErrorLabel();
+		});
 	}
 
 	@Override
 	public void showError(String message, Plant plant) {
-		lblError.setText(message + ": " + plant);
+		SwingUtilities.invokeLater(() -> lblError.setText(message + ": " + plant));
 	}
 
 	@Override
 	public void plantAdded(Plant plant) {
-		listPlantsModel.addElement(plant);
-		resetErrorLabel();
+		SwingUtilities.invokeLater(() -> {
+			listPlantsModel.addElement(plant);
+			resetErrorLabel();
+		});
 	}
 
 	@Override
 	public void plantRemoved(Plant plant) {
-		listPlantsModel.removeElement(plant);
-		resetErrorLabel();
+		SwingUtilities.invokeLater(() -> {
+			listPlantsModel.removeElement(plant);
+			resetErrorLabel();
+		});
 	}
 
 	private void resetErrorLabel() {
