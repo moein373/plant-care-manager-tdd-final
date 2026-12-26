@@ -1,9 +1,19 @@
 package com.moein.plantcare.view.swing;
 
+import java.awt.BorderLayout;
+import java.awt.GridLayout;
 import java.util.List;
 
 import javax.swing.DefaultListModel;
+import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.border.EmptyBorder;
 
 import com.moein.plantcare.controller.PlantController;
 import com.moein.plantcare.model.Plant;
@@ -13,13 +23,100 @@ public class PlantSwingView extends JFrame implements PlantView {
 
 	private static final long serialVersionUID = 1L;
 
+	private JTextField txtId;
+	private JTextField txtName;
+	private JTextField txtLocation;
+	private JTextField txtWateringInterval;
+	private JTextField txtLastWateredDate;
+	private JButton btnAdd;
+	private JButton btnDelete;
+	private JButton btnWater;
+	private JLabel lblError;
+	private JList<Plant> listPlants;
 	private DefaultListModel<Plant> listPlantsModel;
 	private PlantController plantController;
 
 	public PlantSwingView() {
 		setTitle("Plant View");
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setBounds(100, 100, 450, 400);
+
+		JPanel contentPane = new JPanel();
+		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+		contentPane.setLayout(new BorderLayout(0, 0));
+		setContentPane(contentPane);
+
+		JPanel panel = new JPanel();
+		panel.setLayout(new GridLayout(0, 2, 5, 5));
+		contentPane.add(panel, BorderLayout.NORTH);
+
+		JLabel lblId = new JLabel("id");
+		panel.add(lblId);
+
+		txtId = new JTextField();
+		txtId.setName("idTextBox");
+		panel.add(txtId);
+		txtId.setColumns(10);
+
+		JLabel lblName = new JLabel("name");
+		panel.add(lblName);
+
+		txtName = new JTextField();
+		txtName.setName("nameTextBox");
+		panel.add(txtName);
+		txtName.setColumns(10);
+
+		JLabel lblLocation = new JLabel("location");
+		panel.add(lblLocation);
+
+		txtLocation = new JTextField();
+		txtLocation.setName("locationTextBox");
+		panel.add(txtLocation);
+		txtLocation.setColumns(10);
+
+		JLabel lblWateringInterval = new JLabel("watering interval");
+		panel.add(lblWateringInterval);
+
+		txtWateringInterval = new JTextField();
+		txtWateringInterval.setName("wateringIntervalTextBox");
+		panel.add(txtWateringInterval);
+		txtWateringInterval.setColumns(10);
+
+		JLabel lblLastWateredDate = new JLabel("last watered date");
+		panel.add(lblLastWateredDate);
+
+		txtLastWateredDate = new JTextField();
+		txtLastWateredDate.setName("lastWateredDateTextBox");
+		panel.add(txtLastWateredDate);
+		txtLastWateredDate.setColumns(10);
+
+		btnAdd = new JButton("Add");
+		btnAdd.setEnabled(false);
+		panel.add(btnAdd);
+
+		JScrollPane scrollPane = new JScrollPane();
+		contentPane.add(scrollPane, BorderLayout.CENTER);
+
 		listPlantsModel = new DefaultListModel<>();
+		listPlants = new JList<>(listPlantsModel);
+		listPlants.setName("plantList");
+		listPlants.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		scrollPane.setViewportView(listPlants);
+
+		JPanel panelButtons = new JPanel();
+		contentPane.add(panelButtons, BorderLayout.SOUTH);
+
+		btnDelete = new JButton("Delete Selected");
+		btnDelete.setEnabled(false);
+		panelButtons.add(btnDelete);
+
+		btnWater = new JButton("Water Selected");
+		btnWater.setEnabled(false);
+		panelButtons.add(btnWater);
+
+		lblError = new JLabel(" ");
+		lblError.setName("errorMessageLabel");
+		panelButtons.add(lblError);
 	}
 
 	public void setPlantController(PlantController plantController) {
