@@ -1,9 +1,13 @@
 package com.moein.plantcare.view.swing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.swing.timing.Pause.pause;
+import static org.assertj.swing.timing.Timeout.timeout;
+import static org.awaitility.Awaitility.await;
 
 import java.net.InetSocketAddress;
 import java.time.LocalDate;
+import java.util.concurrent.TimeUnit;
 
 import org.assertj.swing.annotation.GUITest;
 import org.assertj.swing.core.matcher.JButtonMatcher;
@@ -11,6 +15,7 @@ import org.assertj.swing.edt.GuiActionRunner;
 import org.assertj.swing.fixture.FrameFixture;
 import org.assertj.swing.junit.runner.GUITestRunner;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
+import org.assertj.swing.timing.Condition;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -27,6 +32,8 @@ import de.bwaldvogel.mongo.backend.memory.MemoryBackend;
 
 @RunWith(GUITestRunner.class)
 public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
+
+	private static final long TIMEOUT = 5000;
 
 	private static MongoServer server;
 	private static InetSocketAddress serverAddress;
@@ -81,7 +88,8 @@ public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
 		plantRepository.save(plant1);
 		plantRepository.save(plant2);
 		GuiActionRunner.execute(() -> plantController.allPlants());
-		assertThat(window.list("plantList").contents()).containsExactly(plant1.toString(), plant2.toString());
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.list("plantList").contents())
+				.containsExactly(plant1.toString(), plant2.toString()));
 	}
 
 	@Test
@@ -93,8 +101,8 @@ public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
 		window.textBox("wateringIntervalTextBox").enterText("3");
 		window.textBox("lastWateredDateTextBox").enterText("2026-12-20");
 		window.button(JButtonMatcher.withText("Add")).click();
-		assertThat(window.list("plantList").contents())
-				.containsExactly(new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20)).toString());
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.list("plantList").contents())
+				.containsExactly(new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20)).toString()));
 	}
 
 	@Test
@@ -108,6 +116,12 @@ public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
 		window.textBox("wateringIntervalTextBox").enterText("3");
 		window.textBox("lastWateredDateTextBox").enterText("2026-12-20");
 		window.button(JButtonMatcher.withText("Add")).click();
+		pause(new Condition("Error label to contain text") {
+			@Override
+			public boolean test() {
+				return !window.label("errorMessageLabel").text().trim().isEmpty();
+			}
+		}, timeout(TIMEOUT));
 		assertThat(window.list("plantList").contents()).isEmpty();
 		window.label("errorMessageLabel").requireText("Already existing plant with id 1: " + existingPlant);
 	}
@@ -117,9 +131,12 @@ public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
 	public void testDeleteButtonSuccess() {
 		GuiActionRunner.execute(
 				() -> plantController.newPlant(new Plant("1", "toremove", "kitchen", 3, LocalDate.of(2026, 12, 20))));
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(window.list("plantList").contents()).hasSize(1));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
-		assertThat(window.list("plantList").contents()).isEmpty();
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(window.list("plantList").contents()).isEmpty());
 	}
 
 	@Test
@@ -129,6 +146,12 @@ public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
 		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel().addElement(plant));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
+		pause(new Condition("Error label to contain text") {
+			@Override
+			public boolean test() {
+				return !window.label("errorMessageLabel").text().trim().isEmpty();
+			}
+		}, timeout(TIMEOUT));
 		assertThat(window.list("plantList").contents()).containsExactly(plant.toString());
 		window.label("errorMessageLabel").requireText("No existing plant with id 1: " + plant);
 	}
@@ -138,10 +161,12 @@ public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
 	public void testWaterButtonSuccess() {
 		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
 		GuiActionRunner.execute(() -> plantController.newPlant(plant));
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(window.list("plantList").contents()).hasSize(1));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Water Selected")).click();
-		assertThat(window.list("plantList").contents())
-				.containsExactly(new Plant("1", "test1", "kitchen", 3, LocalDate.now()).toString());
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.list("plantList").contents())
+				.containsExactly(new Plant("1", "test1", "kitchen", 3, LocalDate.now()).toString()));
 	}
 
 	@Test
@@ -151,6 +176,12 @@ public class PlantSwingViewIT extends AssertJSwingJUnitTestCase {
 		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel().addElement(plant));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Water Selected")).click();
+		pause(new Condition("Error label to contain text") {
+			@Override
+			public boolean test() {
+				return !window.label("errorMessageLabel").text().trim().isEmpty();
+			}
+		}, timeout(TIMEOUT));
 		assertThat(window.list("plantList").contents()).containsExactly(plant.toString());
 		window.label("errorMessageLabel").requireText("No existing plant with id 1: " + plant);
 	}

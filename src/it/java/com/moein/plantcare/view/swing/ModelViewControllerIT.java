@@ -1,8 +1,10 @@
 package com.moein.plantcare.view.swing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import java.time.LocalDate;
+import java.util.concurrent.TimeUnit;
 
 import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.edt.GuiActionRunner;
@@ -63,26 +65,31 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 		window.textBox("wateringIntervalTextBox").enterText("3");
 		window.textBox("lastWateredDateTextBox").enterText("2026-12-20");
 		window.button(JButtonMatcher.withText("Add")).click();
-		assertThat(plantRepository.findById("1"))
-				.isEqualTo(new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20)));
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(plantRepository.findById("1"))
+				.isEqualTo(new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20))));
 	}
 
 	@Test
 	public void testDeletePlant() {
 		plantRepository.save(new Plant("99", "existing", "kitchen", 3, LocalDate.of(2026, 12, 20)));
 		GuiActionRunner.execute(() -> plantController.allPlants());
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(window.list("plantList").contents()).hasSize(1));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
-		assertThat(plantRepository.findById("99")).isNull();
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(plantRepository.findById("99")).isNull());
 	}
 
 	@Test
 	public void testWaterPlant() {
 		plantRepository.save(new Plant("99", "existing", "kitchen", 3, LocalDate.of(2026, 12, 20)));
 		GuiActionRunner.execute(() -> plantController.allPlants());
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(window.list("plantList").contents()).hasSize(1));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Water Selected")).click();
-		assertThat(plantRepository.findById("99").getLastWateredDate()).isEqualTo(LocalDate.now());
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(
+				() -> assertThat(plantRepository.findById("99").getLastWateredDate()).isEqualTo(LocalDate.now()));
 	}
 
 }
