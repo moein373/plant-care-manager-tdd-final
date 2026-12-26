@@ -135,6 +135,12 @@ public class PlantSwingView extends JFrame implements PlantView {
 		lblError = new JLabel(" ");
 		lblError.setName("errorMessageLabel");
 		panelButtons.add(lblError);
+
+		listPlants.addListSelectionListener(e -> {
+			boolean plantSelected = listPlants.getSelectedIndex() != -1;
+			btnDelete.setEnabled(plantSelected);
+			btnWater.setEnabled(plantSelected);
+		});
 	}
 
 	private boolean isWateringIntervalValid() {
