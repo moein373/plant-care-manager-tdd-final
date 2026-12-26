@@ -25,6 +25,7 @@
 		<logback.version>1.6.10</logback.version>
 		<mongo-java-server.version>1.47.0</mongo-java-server.version>
 		<testcontainers.version>1.21.4</testcontainers.version>
+		<assertj-swing.version>3.17.1</assertj-swing.version>
 	</properties>
 
 	<dependencies>
@@ -67,6 +68,12 @@
 			<groupId>org.testcontainers</groupId>
 			<artifactId>testcontainers</artifactId>
 			<version>${testcontainers.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.assertj</groupId>
+			<artifactId>assertj-swing-junit</artifactId>
+			<version>${assertj-swing.version}</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
