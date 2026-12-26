@@ -107,13 +107,14 @@ public class PlantControllerTest {
 	public void testWaterPlantWhenPlantExists() {
 		Plant plant = new Plant("1", "Rose", "Balcony", 3, LocalDate.of(2026, 12, 20));
 		when(plantRepository.findById("1")).thenReturn(plant);
+		when(plantRepository.findAll()).thenReturn(Arrays.asList(plant));
 
 		plantController.waterPlant(plant);
 
 		assertThat(plant.getLastWateredDate()).isEqualTo(LocalDate.now());
 		InOrder inOrder = inOrder(plantRepository, plantView);
 		inOrder.verify(plantRepository).save(plant);
-		inOrder.verify(plantView).plantUpdated(plant);
+		inOrder.verify(plantView).showAllPlants(Arrays.asList(plant));
 	}
 
 	@Test

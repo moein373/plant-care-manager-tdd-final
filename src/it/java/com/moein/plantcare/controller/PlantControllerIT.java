@@ -82,7 +82,7 @@ public class PlantControllerIT {
 		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
 		plantRepository.save(plant);
 		plantController.waterPlant(plant);
-		verify(plantView).plantUpdated(plant);
+		verify(plantView).showAllPlants(asList(plant));
 		assertThat(plantRepository.findById("1").getLastWateredDate()).isEqualTo(LocalDate.now());
 	}
 
