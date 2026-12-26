@@ -1,9 +1,10 @@
 package com.moein.plantcare.repository.mongo;
 
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.StreamSupport.stream;
+
 import java.time.LocalDate;
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 
 import org.bson.Document;
 
@@ -22,13 +23,16 @@ public class PlantMongoRepository implements PlantRepository {
 	private MongoCollection<Document> plantCollection;
 
 	public PlantMongoRepository(MongoClient client) {
-		plantCollection = client.getDatabase(PLANT_CARE_DB_NAME).getCollection(PLANT_COLLECTION_NAME);
+		this(client, PLANT_CARE_DB_NAME, PLANT_COLLECTION_NAME);
+	}
+
+	public PlantMongoRepository(MongoClient client, String databaseName, String collectionName) {
+		plantCollection = client.getDatabase(databaseName).getCollection(collectionName);
 	}
 
 	@Override
 	public List<Plant> findAll() {
-		return StreamSupport.stream(plantCollection.find().spliterator(), false).map(this::fromDocumentToPlant)
-				.collect(Collectors.toList());
+		return stream(plantCollection.find().spliterator(), false).map(this::fromDocumentToPlant).collect(toList());
 	}
 
 	private Plant fromDocumentToPlant(Document d) {
