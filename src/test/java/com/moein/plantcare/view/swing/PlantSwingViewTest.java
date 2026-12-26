@@ -1,5 +1,7 @@
 package com.moein.plantcare.view.swing;
 
+import static java.util.Arrays.asList;
+
 import java.time.LocalDate;
 
 import org.assertj.swing.core.matcher.JButtonMatcher;
@@ -118,6 +120,56 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.list("plantList").clearSelection();
 		window.button(JButtonMatcher.withText("Delete Selected")).requireDisabled();
 		window.button(JButtonMatcher.withText("Water Selected")).requireDisabled();
+	}
+
+	@Test
+	public void testShowAllPlants() {
+		Plant plant1 = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
+		Plant plant2 = new Plant("2", "test2", "balcony", 7, LocalDate.of(2026, 12, 21));
+		GuiActionRunner.execute(() -> plantSwingView.showAllPlants(asList(plant1, plant2)));
+		String[] listContents = window.list("plantList").contents();
+		org.assertj.core.api.Assertions.assertThat(listContents).containsExactly(plant1.toString(), plant2.toString());
+	}
+
+	@Test
+	public void testPlantAdded() {
+		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
+		GuiActionRunner.execute(() -> plantSwingView.plantAdded(plant));
+		String[] listContents = window.list("plantList").contents();
+		org.assertj.core.api.Assertions.assertThat(listContents).containsExactly(plant.toString());
+		window.label("errorMessageLabel").requireText(" ");
+	}
+
+	@Test
+	public void testPlantRemoved() {
+		Plant plant1 = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
+		Plant plant2 = new Plant("2", "test2", "balcony", 7, LocalDate.of(2026, 12, 21));
+		GuiActionRunner.execute(() -> {
+			plantSwingView.getListPlantsModel().addElement(plant1);
+			plantSwingView.getListPlantsModel().addElement(plant2);
+		});
+		GuiActionRunner.execute(() -> plantSwingView.plantRemoved(plant1));
+		String[] listContents = window.list("plantList").contents();
+		org.assertj.core.api.Assertions.assertThat(listContents).containsExactly(plant2.toString());
+		window.label("errorMessageLabel").requireText(" ");
+	}
+
+	@Test
+	public void testPlantUpdated() {
+		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
+		Plant updatedPlant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 26));
+		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel().addElement(plant));
+		GuiActionRunner.execute(() -> plantSwingView.plantUpdated(updatedPlant));
+		String[] listContents = window.list("plantList").contents();
+		org.assertj.core.api.Assertions.assertThat(listContents).containsExactly(updatedPlant.toString());
+		window.label("errorMessageLabel").requireText(" ");
+	}
+
+	@Test
+	public void testShowError() {
+		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
+		GuiActionRunner.execute(() -> plantSwingView.showError("Already existing plant with id 1", plant));
+		window.label("errorMessageLabel").requireText("Already existing plant with id 1");
 	}
 
 }
