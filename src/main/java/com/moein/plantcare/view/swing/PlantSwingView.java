@@ -171,22 +171,41 @@ public class PlantSwingView extends JFrame implements PlantView {
 
 	@Override
 	public void showAllPlants(List<Plant> plants) {
+		listPlantsModel.clear();
+		plants.forEach(listPlantsModel::addElement);
+		resetErrorLabel();
 	}
 
 	@Override
 	public void showError(String message, Plant plant) {
+		lblError.setText(message);
 	}
 
 	@Override
 	public void plantAdded(Plant plant) {
+		listPlantsModel.addElement(plant);
+		resetErrorLabel();
 	}
 
 	@Override
 	public void plantRemoved(Plant plant) {
+		listPlantsModel.removeElement(plant);
+		resetErrorLabel();
 	}
 
 	@Override
 	public void plantUpdated(Plant plant) {
+		for (int i = 0; i < listPlantsModel.size(); i++) {
+			if (listPlantsModel.get(i).getId().equals(plant.getId())) {
+				listPlantsModel.setElementAt(plant, i);
+				break;
+			}
+		}
+		resetErrorLabel();
+	}
+
+	private void resetErrorLabel() {
+		lblError.setText(" ");
 	}
 
 }
