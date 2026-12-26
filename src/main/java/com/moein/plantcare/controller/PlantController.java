@@ -20,7 +20,7 @@ public class PlantController {
 		plantView.showAllPlants(plantRepository.findAll());
 	}
 
-	public void newPlant(Plant plant) {
+	public synchronized void newPlant(Plant plant) {
 		Plant existingPlant = plantRepository.findById(plant.getId());
 		if (existingPlant != null) {
 			plantView.showError("Already existing plant with id " + plant.getId(), existingPlant);
@@ -30,7 +30,7 @@ public class PlantController {
 		plantView.plantAdded(plant);
 	}
 
-	public void deletePlant(Plant plant) {
+	public synchronized void deletePlant(Plant plant) {
 		Plant existingPlant = plantRepository.findById(plant.getId());
 		if (existingPlant == null) {
 			plantView.showError("No existing plant with id " + plant.getId(), plant);
@@ -40,7 +40,7 @@ public class PlantController {
 		plantView.plantRemoved(plant);
 	}
 
-	public void waterPlant(Plant plant) {
+	public synchronized void waterPlant(Plant plant) {
 		Plant existingPlant = plantRepository.findById(plant.getId());
 		if (existingPlant == null) {
 			plantView.showError("No existing plant with id " + plant.getId(), plant);
