@@ -2,6 +2,8 @@ package com.moein.plantcare.view.swing;
 
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.util.List;
 
 import javax.swing.DefaultListModel;
@@ -93,6 +95,20 @@ public class PlantSwingView extends JFrame implements PlantView {
 		btnAdd = new JButton("Add");
 		btnAdd.setEnabled(false);
 		panel.add(btnAdd);
+
+		KeyAdapter btnAddEnabler = new KeyAdapter() {
+			@Override
+			public void keyReleased(KeyEvent e) {
+				btnAdd.setEnabled(!txtId.getText().trim().isEmpty() && !txtName.getText().trim().isEmpty()
+						&& !txtLocation.getText().trim().isEmpty() && !txtWateringInterval.getText().trim().isEmpty()
+						&& !txtLastWateredDate.getText().trim().isEmpty());
+			}
+		};
+		txtId.addKeyListener(btnAddEnabler);
+		txtName.addKeyListener(btnAddEnabler);
+		txtLocation.addKeyListener(btnAddEnabler);
+		txtWateringInterval.addKeyListener(btnAddEnabler);
+		txtLastWateredDate.addKeyListener(btnAddEnabler);
 
 		JScrollPane scrollPane = new JScrollPane();
 		contentPane.add(scrollPane, BorderLayout.CENTER);
