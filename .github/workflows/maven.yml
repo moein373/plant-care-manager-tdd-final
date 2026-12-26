@@ -19,8 +19,8 @@ jobs:
           cache: maven
       - name: Build with Maven
         run: >
-          mvn verify -Pcoveralls
+          xvfb-run mvn verify -Pcoveralls
           -DrepoToken=$COVERALLS_REPO_TOKEN
-          -DpullRequest=${{ github.event.pull_request.number }}
+          -DpullRequest=${{ github.event.pull_request.number}}
         env:
-          COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_TOKEN }}
+          COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_TOKEN}}
