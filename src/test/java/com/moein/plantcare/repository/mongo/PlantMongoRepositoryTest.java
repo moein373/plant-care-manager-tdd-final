@@ -104,6 +104,13 @@ public class PlantMongoRepositoryTest {
 		assertThat(readAllPlantsFromDatabase()).containsExactly(updatedPlant);
 	}
 
+	@Test
+	public void testDelete() {
+		addTestPlantToDatabase("1", "test1", "kitchen", 3, "2026-12-20");
+		plantRepository.delete("1");
+		assertThat(readAllPlantsFromDatabase()).isEmpty();
+	}
+
 	private void addTestPlantToDatabase(String id, String name, String location, int wateringIntervalDays,
 			String lastWateredDate) {
 		plantCollection.insertOne(new Document().append("id", id).append("name", name).append("location", location)
