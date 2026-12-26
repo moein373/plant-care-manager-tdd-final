@@ -112,9 +112,11 @@
 					<configuration>
 						<targetClasses>
 							<param>com.moein.plantcare.controller*</param>
+							<param>com.moein.plantcare.repository.mongo*</param>
 						</targetClasses>
 						<targetTests>
 							<param>com.moein.plantcare.controller*</param>
+							<param>com.moein.plantcare.repository.mongo*</param>
 						</targetTests>
 						<mutators>
 							<mutator>DEFAULTS</mutator>
