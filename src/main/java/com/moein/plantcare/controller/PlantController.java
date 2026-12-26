@@ -48,7 +48,7 @@ public class PlantController {
 		}
 		plant.setLastWateredDate(LocalDate.now());
 		plantRepository.save(plant);
-		plantView.plantUpdated(plant);
+		plantView.showAllPlants(plantRepository.findAll());
 	}
 
 }
