@@ -9,6 +9,7 @@ import org.bson.Document;
 
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Filters;
 import com.moein.plantcare.model.Plant;
 import com.moein.plantcare.repository.PlantRepository;
 
@@ -25,14 +26,20 @@ public class PlantMongoRepository implements PlantRepository {
 
 	@Override
 	public List<Plant> findAll() {
-		return StreamSupport.stream(plantCollection.find().spliterator(), false)
-				.map(d -> new Plant("" + d.get("id"), "" + d.get("name"), "" + d.get("location"),
-						d.getInteger("wateringIntervalDays"), LocalDate.parse("" + d.get("lastWateredDate"))))
+		return StreamSupport.stream(plantCollection.find().spliterator(), false).map(this::fromDocumentToPlant)
 				.collect(Collectors.toList());
+	}
+
+	private Plant fromDocumentToPlant(Document d) {
+		return new Plant("" + d.get("id"), "" + d.get("name"), "" + d.get("location"),
+				d.getInteger("wateringIntervalDays"), LocalDate.parse("" + d.get("lastWateredDate")));
 	}
 
 	@Override
 	public Plant findById(String id) {
+		Document d = plantCollection.find(Filters.eq("id", id)).first();
+		if (d != null)
+			return fromDocumentToPlant(d);
 		return null;
 	}
 
