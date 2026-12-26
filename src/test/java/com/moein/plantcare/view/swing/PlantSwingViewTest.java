@@ -1,6 +1,7 @@
 package com.moein.plantcare.view.swing;
 
 import static java.util.Arrays.asList;
+import static org.mockito.Mockito.verify;
 
 import java.time.LocalDate;
 
@@ -170,6 +171,35 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
 		GuiActionRunner.execute(() -> plantSwingView.showError("Already existing plant with id 1", plant));
 		window.label("errorMessageLabel").requireText("Already existing plant with id 1");
+	}
+
+	@Test
+	public void testAddButtonShouldDelegateToPlantController() {
+		window.textBox("idTextBox").enterText("1");
+		window.textBox("nameTextBox").enterText("test1");
+		window.textBox("locationTextBox").enterText("kitchen");
+		window.textBox("wateringIntervalTextBox").enterText("3");
+		window.textBox("lastWateredDateTextBox").enterText("2026-12-20");
+		window.button(JButtonMatcher.withText("Add")).click();
+		verify(plantController).newPlant(new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20)));
+	}
+
+	@Test
+	public void testDeleteButtonShouldDelegateToPlantController() {
+		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
+		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel().addElement(plant));
+		window.list("plantList").selectItem(0);
+		window.button(JButtonMatcher.withText("Delete Selected")).click();
+		verify(plantController).deletePlant(plant);
+	}
+
+	@Test
+	public void testWaterButtonShouldDelegateToPlantController() {
+		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
+		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel().addElement(plant));
+		window.list("plantList").selectItem(0);
+		window.button(JButtonMatcher.withText("Water Selected")).click();
+		verify(plantController).waterPlant(plant);
 	}
 
 }
