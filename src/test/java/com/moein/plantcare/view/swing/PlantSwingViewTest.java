@@ -1,5 +1,7 @@
 package com.moein.plantcare.view.swing;
 
+import java.time.LocalDate;
+
 import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.core.matcher.JLabelMatcher;
 import org.assertj.swing.edt.GuiActionRunner;
@@ -13,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import com.moein.plantcare.controller.PlantController;
+import com.moein.plantcare.model.Plant;
 
 @RunWith(GUITestRunner.class)
 public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
@@ -103,6 +106,18 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.textBox("wateringIntervalTextBox").enterText("3");
 		window.textBox("lastWateredDateTextBox").enterText("20-12-2026");
 		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+	}
+
+	@Test
+	public void testDeleteAndWaterButtonsShouldBeEnabledOnlyWhenAPlantIsSelected() {
+		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel()
+				.addElement(new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20))));
+		window.list("plantList").selectItem(0);
+		window.button(JButtonMatcher.withText("Delete Selected")).requireEnabled();
+		window.button(JButtonMatcher.withText("Water Selected")).requireEnabled();
+		window.list("plantList").clearSelection();
+		window.button(JButtonMatcher.withText("Delete Selected")).requireDisabled();
+		window.button(JButtonMatcher.withText("Water Selected")).requireDisabled();
 	}
 
 }
