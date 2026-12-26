@@ -141,6 +141,15 @@ public class PlantSwingView extends JFrame implements PlantView {
 			btnDelete.setEnabled(plantSelected);
 			btnWater.setEnabled(plantSelected);
 		});
+
+		btnAdd.addActionListener(
+				e -> plantController.newPlant(new Plant(txtId.getText().trim(), txtName.getText().trim(),
+						txtLocation.getText().trim(), Integer.parseInt(txtWateringInterval.getText().trim()),
+						LocalDate.parse(txtLastWateredDate.getText().trim()))));
+
+		btnDelete.addActionListener(e -> plantController.deletePlant(listPlants.getSelectedValue()));
+
+		btnWater.addActionListener(e -> plantController.waterPlant(listPlants.getSelectedValue()));
 	}
 
 	private boolean isWateringIntervalValid() {
