@@ -1,0 +1,11 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: plant-care-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - plant-care-data:/data/db
+
+volumes:
+  plant-care-data:
