@@ -4,6 +4,8 @@ import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 import javax.swing.DefaultListModel;
@@ -100,8 +102,8 @@ public class PlantSwingView extends JFrame implements PlantView {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				btnAdd.setEnabled(!txtId.getText().trim().isEmpty() && !txtName.getText().trim().isEmpty()
-						&& !txtLocation.getText().trim().isEmpty() && !txtWateringInterval.getText().trim().isEmpty()
-						&& !txtLastWateredDate.getText().trim().isEmpty());
+						&& !txtLocation.getText().trim().isEmpty() && isWateringIntervalValid()
+						&& isLastWateredDateValid());
 			}
 		};
 		txtId.addKeyListener(btnAddEnabler);
@@ -133,6 +135,24 @@ public class PlantSwingView extends JFrame implements PlantView {
 		lblError = new JLabel(" ");
 		lblError.setName("errorMessageLabel");
 		panelButtons.add(lblError);
+	}
+
+	private boolean isWateringIntervalValid() {
+		try {
+			Integer.parseInt(txtWateringInterval.getText().trim());
+			return true;
+		} catch (NumberFormatException e) {
+			return false;
+		}
+	}
+
+	private boolean isLastWateredDateValid() {
+		try {
+			LocalDate.parse(txtLastWateredDate.getText().trim());
+			return true;
+		} catch (DateTimeParseException e) {
+			return false;
+		}
 	}
 
 	public void setPlantController(PlantController plantController) {
