@@ -61,8 +61,10 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.textBox("lastWateredDateTextBox").requireEnabled();
 		window.button(JButtonMatcher.withText("Add")).requireDisabled();
 		window.list("plantList");
-		window.button(JButtonMatcher.withText("Delete Selected")).requireDisabled();
-		window.button(JButtonMatcher.withText("Water Selected")).requireDisabled();
+		window.button(JButtonMatcher.withText("Delete Selected"))
+				.requireDisabled();
+		window.button(JButtonMatcher.withText("Water Selected"))
+				.requireDisabled();
 		window.label("errorMessageLabel").requireText(" ");
 		Pause.pause(100);
 	}
@@ -114,63 +116,69 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 	@Test
 	public void testDeleteAndWaterButtonsShouldBeEnabledOnlyWhenAPlantIsSelected() {
 		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel()
-				.addElement(new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20))));
+				.addElement(new Plant("1", "test1", "kitchen", 3,
+						LocalDate.of(2026, 12, 20))));
 		window.list("plantList").selectItem(0);
-		window.button(JButtonMatcher.withText("Delete Selected")).requireEnabled();
-		window.button(JButtonMatcher.withText("Water Selected")).requireEnabled();
+		window.button(JButtonMatcher.withText("Delete Selected"))
+				.requireEnabled();
+		window.button(JButtonMatcher.withText("Water Selected"))
+				.requireEnabled();
 		window.list("plantList").clearSelection();
-		window.button(JButtonMatcher.withText("Delete Selected")).requireDisabled();
-		window.button(JButtonMatcher.withText("Water Selected")).requireDisabled();
+		window.button(JButtonMatcher.withText("Delete Selected"))
+				.requireDisabled();
+		window.button(JButtonMatcher.withText("Water Selected"))
+				.requireDisabled();
 	}
 
 	@Test
 	public void testShowAllPlants() {
-		Plant plant1 = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
-		Plant plant2 = new Plant("2", "test2", "balcony", 7, LocalDate.of(2026, 12, 21));
-		GuiActionRunner.execute(() -> plantSwingView.showAllPlants(asList(plant1, plant2)));
+		Plant plant1 = new Plant("1", "test1", "kitchen", 3,
+				LocalDate.of(2026, 12, 20));
+		Plant plant2 = new Plant("2", "test2", "balcony", 7,
+				LocalDate.of(2026, 12, 21));
+		GuiActionRunner.execute(
+				() -> plantSwingView.showAllPlants(asList(plant1, plant2)));
 		String[] listContents = window.list("plantList").contents();
-		org.assertj.core.api.Assertions.assertThat(listContents).containsExactly(plant1.toString(), plant2.toString());
+		org.assertj.core.api.Assertions.assertThat(listContents)
+				.containsExactly(plant1.toString(), plant2.toString());
 	}
 
 	@Test
 	public void testPlantAdded() {
-		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
+		Plant plant = new Plant("1", "test1", "kitchen", 3,
+				LocalDate.of(2026, 12, 20));
 		GuiActionRunner.execute(() -> plantSwingView.plantAdded(plant));
 		String[] listContents = window.list("plantList").contents();
-		org.assertj.core.api.Assertions.assertThat(listContents).containsExactly(plant.toString());
+		org.assertj.core.api.Assertions.assertThat(listContents)
+				.containsExactly(plant.toString());
 		window.label("errorMessageLabel").requireText(" ");
 	}
 
 	@Test
 	public void testPlantRemoved() {
-		Plant plant1 = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
-		Plant plant2 = new Plant("2", "test2", "balcony", 7, LocalDate.of(2026, 12, 21));
+		Plant plant1 = new Plant("1", "test1", "kitchen", 3,
+				LocalDate.of(2026, 12, 20));
+		Plant plant2 = new Plant("2", "test2", "balcony", 7,
+				LocalDate.of(2026, 12, 21));
 		GuiActionRunner.execute(() -> {
 			plantSwingView.getListPlantsModel().addElement(plant1);
 			plantSwingView.getListPlantsModel().addElement(plant2);
 		});
 		GuiActionRunner.execute(() -> plantSwingView.plantRemoved(plant1));
 		String[] listContents = window.list("plantList").contents();
-		org.assertj.core.api.Assertions.assertThat(listContents).containsExactly(plant2.toString());
-		window.label("errorMessageLabel").requireText(" ");
-	}
-
-	@Test
-	public void testPlantUpdated() {
-		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
-		Plant updatedPlant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 26));
-		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel().addElement(plant));
-		GuiActionRunner.execute(() -> plantSwingView.plantUpdated(updatedPlant));
-		String[] listContents = window.list("plantList").contents();
-		org.assertj.core.api.Assertions.assertThat(listContents).containsExactly(updatedPlant.toString());
+		org.assertj.core.api.Assertions.assertThat(listContents)
+				.containsExactly(plant2.toString());
 		window.label("errorMessageLabel").requireText(" ");
 	}
 
 	@Test
 	public void testShowError() {
-		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
-		GuiActionRunner.execute(() -> plantSwingView.showError("Already existing plant with id 1", plant));
-		window.label("errorMessageLabel").requireText("Already existing plant with id 1");
+		Plant plant = new Plant("1", "test1", "kitchen", 3,
+				LocalDate.of(2026, 12, 20));
+		GuiActionRunner.execute(() -> plantSwingView
+				.showError("Already existing plant with id 1", plant));
+		window.label("errorMessageLabel")
+				.requireText("Already existing plant with id 1");
 	}
 
 	@Test
@@ -181,13 +189,16 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.textBox("wateringIntervalTextBox").enterText("3");
 		window.textBox("lastWateredDateTextBox").enterText("2026-12-20");
 		window.button(JButtonMatcher.withText("Add")).click();
-		verify(plantController).newPlant(new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20)));
+		verify(plantController).newPlant(new Plant("1", "test1", "kitchen",
+				3, LocalDate.of(2026, 12, 20)));
 	}
 
 	@Test
 	public void testDeleteButtonShouldDelegateToPlantController() {
-		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
-		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel().addElement(plant));
+		Plant plant = new Plant("1", "test1", "kitchen", 3,
+				LocalDate.of(2026, 12, 20));
+		GuiActionRunner.execute(
+				() -> plantSwingView.getListPlantsModel().addElement(plant));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
 		verify(plantController).deletePlant(plant);
@@ -195,8 +206,10 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 
 	@Test
 	public void testWaterButtonShouldDelegateToPlantController() {
-		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
-		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel().addElement(plant));
+		Plant plant = new Plant("1", "test1", "kitchen", 3,
+				LocalDate.of(2026, 12, 20));
+		GuiActionRunner.execute(
+				() -> plantSwingView.getListPlantsModel().addElement(plant));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Water Selected")).click();
 		verify(plantController).waterPlant(plant);

@@ -14,6 +14,4 @@ public interface PlantView {
 
 	void plantRemoved(Plant plant);
 
-	void plantUpdated(Plant plant);
-
 }

@@ -202,17 +202,6 @@ public class PlantSwingView extends JFrame implements PlantView {
 		resetErrorLabel();
 	}
 
-	@Override
-	public void plantUpdated(Plant plant) {
-		for (int i = 0; i < listPlantsModel.size(); i++) {
-			if (listPlantsModel.get(i).getId().equals(plant.getId())) {
-				listPlantsModel.setElementAt(plant, i);
-				break;
-			}
-		}
-		resetErrorLabel();
-	}
-
 	private void resetErrorLabel() {
 		lblError.setText(" ");
 	}
