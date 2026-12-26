@@ -1,6 +1,7 @@
 package com.moein.plantcare.view.swing;
 
 import static java.util.Arrays.asList;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
 import java.time.LocalDate;
@@ -22,6 +23,8 @@ import com.moein.plantcare.model.Plant;
 
 @RunWith(GUITestRunner.class)
 public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
+
+	private static final int TIMEOUT = 5000;
 
 	private FrameFixture window;
 	private PlantSwingView plantSwingView;
@@ -127,7 +130,7 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 	public void testShowAllPlants() {
 		Plant plant1 = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
 		Plant plant2 = new Plant("2", "test2", "balcony", 7, LocalDate.of(2026, 12, 21));
-		GuiActionRunner.execute(() -> plantSwingView.showAllPlants(asList(plant1, plant2)));
+		plantSwingView.showAllPlants(asList(plant1, plant2));
 		String[] listContents = window.list("plantList").contents();
 		org.assertj.core.api.Assertions.assertThat(listContents).containsExactly(plant1.toString(), plant2.toString());
 	}
@@ -135,7 +138,7 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 	@Test
 	public void testPlantAdded() {
 		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
-		GuiActionRunner.execute(() -> plantSwingView.plantAdded(plant));
+		plantSwingView.plantAdded(plant);
 		String[] listContents = window.list("plantList").contents();
 		org.assertj.core.api.Assertions.assertThat(listContents).containsExactly(plant.toString());
 		window.label("errorMessageLabel").requireText(" ");
@@ -149,7 +152,7 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 			plantSwingView.getListPlantsModel().addElement(plant1);
 			plantSwingView.getListPlantsModel().addElement(plant2);
 		});
-		GuiActionRunner.execute(() -> plantSwingView.plantRemoved(plant1));
+		plantSwingView.plantRemoved(plant1);
 		String[] listContents = window.list("plantList").contents();
 		org.assertj.core.api.Assertions.assertThat(listContents).containsExactly(plant2.toString());
 		window.label("errorMessageLabel").requireText(" ");
@@ -158,7 +161,7 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 	@Test
 	public void testShowError() {
 		Plant plant = new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20));
-		GuiActionRunner.execute(() -> plantSwingView.showError("Already existing plant with id 1", plant));
+		plantSwingView.showError("Already existing plant with id 1", plant);
 		window.label("errorMessageLabel").requireText("Already existing plant with id 1: " + plant);
 	}
 
@@ -170,7 +173,8 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.textBox("wateringIntervalTextBox").enterText("3");
 		window.textBox("lastWateredDateTextBox").enterText("2026-12-20");
 		window.button(JButtonMatcher.withText("Add")).click();
-		verify(plantController).newPlant(new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20)));
+		verify(plantController, timeout(TIMEOUT))
+				.newPlant(new Plant("1", "test1", "kitchen", 3, LocalDate.of(2026, 12, 20)));
 	}
 
 	@Test
@@ -179,7 +183,7 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel().addElement(plant));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
-		verify(plantController).deletePlant(plant);
+		verify(plantController, timeout(TIMEOUT)).deletePlant(plant);
 	}
 
 	@Test
@@ -188,7 +192,7 @@ public class PlantSwingViewTest extends AssertJSwingJUnitTestCase {
 		GuiActionRunner.execute(() -> plantSwingView.getListPlantsModel().addElement(plant));
 		window.list("plantList").selectItem(0);
 		window.button(JButtonMatcher.withText("Water Selected")).click();
-		verify(plantController).waterPlant(plant);
+		verify(plantController, timeout(TIMEOUT)).waterPlant(plant);
 	}
 
 }
