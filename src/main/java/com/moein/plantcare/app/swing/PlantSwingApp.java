@@ -34,17 +34,13 @@ public class PlantSwingApp implements Callable<Void> {
 	@Override
 	public Void call() throws Exception {
 		EventQueue.invokeLater(() -> {
-			try {
-				PlantMongoRepository plantRepository = new PlantMongoRepository(
-						MongoClients.create("mongodb://" + mongoHost + ":" + mongoPort), databaseName, collectionName);
-				PlantSwingView plantView = new PlantSwingView();
-				PlantController plantController = new PlantController(plantView, plantRepository);
-				plantView.setPlantController(plantController);
-				plantView.setVisible(true);
-				plantController.allPlants();
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
+			PlantMongoRepository plantRepository = new PlantMongoRepository(
+					MongoClients.create("mongodb://" + mongoHost + ":" + mongoPort), databaseName, collectionName);
+			PlantSwingView plantView = new PlantSwingView();
+			PlantController plantController = new PlantController(plantView, plantRepository);
+			plantView.setPlantController(plantController);
+			plantView.setVisible(true);
+			plantController.allPlants();
 		});
 		return null;
 	}
