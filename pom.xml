@@ -28,6 +28,23 @@
 		<assertj-swing.version>3.17.1</assertj-swing.version>
 		<awaitility.version>4.2.2</awaitility.version>
 		<picocli.version>4.7.6</picocli.version>
+		<sonar.organization>moein373</sonar.organization>
+		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
+		<sonar.projectKey>moein373_plant-care-manager-tdd-final</sonar.projectKey>
+		<sonar.junit.reportPaths>
+			${project.build.directory}/surefire-reports,
+			${project.build.directory}/failsafe-reports
+		</sonar.junit.reportPaths>
+		<!-- AssertJ Swing require methods are assertions, but SonarQube
+			does not know that: false positives of rule java:S2699 in the
+			Swing view test class -->
+		<sonar.issue.ignore.multicriteria>e1</sonar.issue.ignore.multicriteria>
+		<sonar.issue.ignore.multicriteria.e1.ruleKey>
+			java:S2699
+		</sonar.issue.ignore.multicriteria.e1.ruleKey>
+		<sonar.issue.ignore.multicriteria.e1.resourceKey>
+			**/PlantSwingViewTest.java
+		</sonar.issue.ignore.multicriteria.e1.resourceKey>
 	</properties>
 
 	<dependencies>
@@ -164,6 +181,11 @@
 							<version>2.3.1</version>
 						</dependency>
 					</dependencies>
+				</plugin>
+				<plugin>
+					<groupId>org.sonarsource.scanner.maven</groupId>
+					<artifactId>sonar-maven-plugin</artifactId>
+					<version>5.9.0.7382</version>
 				</plugin>
 			</plugins>
 		</pluginManagement>
