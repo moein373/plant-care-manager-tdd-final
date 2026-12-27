@@ -30,7 +30,7 @@ import com.mongodb.client.model.Filters;
 @RunWith(GUITestRunner.class)
 public class PlantSwingAppE2E extends AssertJSwingJUnitTestCase {
 
-	@SuppressWarnings("rawtypes")
+	@SuppressWarnings({ "rawtypes", "resource" })
 	@ClassRule
 	public static final GenericContainer mongo = new GenericContainer("mongo:7.0").withExposedPorts(27017);
 
