@@ -3,6 +3,7 @@ package com.moein.plantcare.app.swing;
 import java.awt.EventQueue;
 import java.util.concurrent.Callable;
 
+import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.moein.plantcare.controller.PlantController;
 import com.moein.plantcare.repository.mongo.PlantMongoRepository;
@@ -31,13 +32,13 @@ public class PlantSwingApp implements Callable<Void> {
 		new CommandLine(new PlantSwingApp()).execute(args);
 	}
 
-	// the MongoDB client must stay open for the whole application
-	@SuppressWarnings("resource")
 	@Override
 	public Void call() throws Exception {
 		EventQueue.invokeLater(() -> {
-			PlantMongoRepository plantRepository = new PlantMongoRepository(
-					MongoClients.create("mongodb://" + mongoHost + ":" + mongoPort), databaseName, collectionName);
+			// the MongoDB client must stay open for the whole application
+			@SuppressWarnings("resource")
+			MongoClient mongoClient = MongoClients.create("mongodb://" + mongoHost + ":" + mongoPort);
+			PlantMongoRepository plantRepository = new PlantMongoRepository(mongoClient, databaseName, collectionName);
 			PlantSwingView plantView = new PlantSwingView();
 			PlantController plantController = new PlantController(plantView, plantRepository);
 			plantView.setPlantController(plantController);
