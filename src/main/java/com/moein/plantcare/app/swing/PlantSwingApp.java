@@ -31,6 +31,8 @@ public class PlantSwingApp implements Callable<Void> {
 		new CommandLine(new PlantSwingApp()).execute(args);
 	}
 
+	// the MongoDB client must stay open for the whole application
+	@SuppressWarnings("resource")
 	@Override
 	public Void call() throws Exception {
 		EventQueue.invokeLater(() -> {
